@@ -5,7 +5,8 @@ const Site = (() => {
     'create-task': 'proyectos.html',
     'quick-income': 'finanzas.html',
     'quick-expense': 'finanzas.html',
-    'create-item': 'inventario.html'
+    'create-item': 'inventario.html',
+    'create-shipment': 'envios.html'
   };
 
   const getAppShell = () => document.querySelector('.app-shell');
@@ -78,6 +79,19 @@ const Site = (() => {
         AppUtils.sanitizeString(item.sku).includes(sanitized)
       ) {
         results.push({ tipo: 'Inventario', titulo: item.nombre, detalle: item.sku });
+      }
+    });
+
+    AppState.getShipments().forEach((shipment) => {
+      if (
+        AppUtils.sanitizeString(shipment.tracking || '').includes(sanitized) ||
+        AppUtils.sanitizeString(shipment.destinatario?.nombre || '').includes(sanitized)
+      ) {
+        results.push({
+          tipo: 'Envío',
+          titulo: shipment.tracking || shipment.destinatario?.nombre || shipment.id,
+          detalle: `${shipment.plataforma} · ${shipment.estado}`
+        });
       }
     });
 

@@ -284,6 +284,27 @@ const AppUtils = (() => {
     return list;
   };
 
+  const computeShipmentTotalCost = (shipment) => {
+    if (!shipment || !shipment.costes) return 0;
+    const { envio = 0, embalaje = 0, comisionPlataforma = 0, otros = 0 } = shipment.costes;
+    return (Number(envio) || 0) + (Number(embalaje) || 0) + (Number(comisionPlataforma) || 0) + (Number(otros) || 0);
+  };
+
+  const computeShipmentRevenue = (shipment) => {
+    if (!shipment || !Array.isArray(shipment.items)) return 0;
+    return shipment.items.reduce((acc, item) => {
+      const unidades = Number(item.unidades) || 0;
+      const precio = Number(item.precioVentaUnit) || 0;
+      return acc + unidades * precio;
+    }, 0);
+  };
+
+  const computeShipmentMargin = (shipment, cogs = 0) => {
+    const ingresos = computeShipmentRevenue(shipment);
+    const costes = computeShipmentTotalCost(shipment);
+    return ingresos - costes - (Number(cogs) || 0);
+  };
+
   return {
     uid,
     parseDate,
@@ -314,7 +335,10 @@ const AppUtils = (() => {
     getMonthRange,
     getWeekdays,
     getUpcomingDays,
-    clamp
+    clamp,
+    computeShipmentTotalCost,
+    computeShipmentRevenue,
+    computeShipmentMargin
   };
 })();
 

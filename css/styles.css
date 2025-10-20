@@ -884,6 +884,212 @@ tr:hover td {
 }
 
 /* Responsive */
+/* Envíos */
+.ship-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ship-toolbar .ship-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ship-toolbar .ship-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ship-toolbar .ship-filters input,
+.ship-toolbar .ship-filters select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+}
+
+.ship-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.ship-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ship-badge--pendiente {
+  background: rgba(255, 176, 32, 0.18);
+  color: #b97302;
+}
+
+.ship-badge--preparado {
+  background: rgba(48, 101, 248, 0.16);
+  color: #1c45c6;
+}
+
+.ship-badge--en-transito {
+  background: rgba(21, 163, 98, 0.18);
+  color: #0b6b3d;
+}
+
+.ship-badge--incidencia {
+  background: rgba(229, 62, 62, 0.18);
+  color: #842323;
+}
+
+.ship-badge--entregado {
+  background: rgba(15, 137, 99, 0.18);
+  color: #0a6648;
+}
+
+.ship-badge--devuelto {
+  background: rgba(125, 125, 125, 0.2);
+  color: #505050;
+}
+
+.ship-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ship-table thead {
+  background: var(--bg-muted);
+}
+
+.ship-table th,
+.ship-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ship-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ship-timeline {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ship-timeline__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ship-timeline__marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 0.35rem;
+}
+
+.ship-sidepanel {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ship-summary {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ship-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.ship-summary__card {
+  background: var(--bg-muted);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem;
+}
+
+.ship-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ship-value {
+  font-weight: 600;
+}
+
+.ship-print {
+  max-width: 640px;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  padding: 1.5rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.ship-print__header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.ship-print__tracking {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ship-print__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.ship-print__table th,
+.ship-print__table td {
+  border: 1px solid #333;
+  padding: 0.5rem;
+  text-align: left;
+}
+
+@media print {
+  .ship-print {
+    box-shadow: none;
+    border: none;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .ship-print,
+  .ship-print * {
+    visibility: visible;
+  }
+
+  .ship-print {
+    position: absolute;
+    inset: 0;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 1024px) {
   .layout {
     padding: 0.75rem;

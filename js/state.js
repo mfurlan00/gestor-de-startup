@@ -13,6 +13,21 @@
  * @typedef {{tema:'claro'|'oscuro',moneda:string,ivaPct:number,nombrePerfil:string,email?:string}} Settings
  * @typedef {{projects:Project[],inventory:InventoryItem[],transactions:Transaction[],budgets:Budget[],calendarEvents:CalendarEvent[],settings:Settings,activityLog:Array<{id:string,tipo:string,mensaje:string,fecha:string}>}} DatabaseSchema
  *
+ * @typedef {Object} Shipment
+ * @property {string} id
+ * @property {'Vinted'|'Wallapop'|'Milanuncios'|'Venta directa'} plataforma
+ * @property {'Correos'|'Correos Express'|'MRW'|'SEUR'|'GLS'|'Otro'} transportista
+ * @property {'pendiente'|'preparado'|'en tránsito'|'incidencia'|'entregado'|'devuelto'} estado
+ * @property {string} creadoEn
+ * @property {string} [preparadoEn]
+ * @property {string} [entregadoEn]
+ * @property {{nombre:string,direccion:string,ciudad?:string,cp?:string,telefono?:string}} destinatario
+ * @property {string} [tracking]
+ * @property {Array<{sku:string,nombre:string,unidades:number,precioVentaUnit?:number}>} items
+ * @property {{envio?:number,embalaje?:number,comisionPlataforma?:number,otros?:number,moneda:'EUR'}} costes
+ * @property {{proyectoId?:string,transaccionId?:string[]}} [vinculos]
+ * @property {string} [notas]
+ *
  * Repositorio central de datos con persistencia en localStorage.
  */
 const AppState = (() => {
@@ -28,13 +43,14 @@ const AppState = (() => {
     email: ''
   });
 
-  /** @type {DatabaseSchema} */
+  /** @type {DatabaseSchema & {shipments:Shipment[]}} */
   let db = {
     projects: [],
     inventory: [],
     transactions: [],
     budgets: [],
     calendarEvents: [],
+    shipments: [],
     settings: defaultSettings(),
     activityLog: []
   };
@@ -511,12 +527,108 @@ const AppState = (() => {
       }
     ];
 
+    const inventoryIndex = inventory.reduce((acc, item) => {
+      acc[item.sku] = item;
+      return acc;
+    }, {});
+
+    const shipments = [
+      {
+        id: AppUtils.uid('shp'),
+        plataforma: 'Vinted',
+        transportista: 'Correos',
+        estado: 'pendiente',
+        creadoEn: new Date().toISOString(),
+        destinatario: {
+          nombre: 'Laura Gomez',
+          direccion: 'Calle Mayor 12',
+          ciudad: 'Madrid',
+          cp: '28013',
+          telefono: '600123123'
+        },
+        tracking: '',
+        items: [
+          {
+            sku: 'SW-001',
+            nombre: inventoryIndex['SW-001']?.nombre || 'Articulo SW-001',
+            unidades: 1,
+            precioVentaUnit: 22.5
+          }
+        ],
+        costes: { envio: 3.5, embalaje: 1.2, moneda: 'EUR' },
+        vinculos: { transaccionId: [] },
+        notas: 'Enviar etiqueta antes del viernes'
+      },
+      {
+        id: AppUtils.uid('shp'),
+        plataforma: 'Wallapop',
+        transportista: 'MRW',
+        estado: 'en tránsito',
+        creadoEn: iso(addDays(today, -2)),
+        preparadoEn: iso(addDays(today, -1)),
+        destinatario: {
+          nombre: 'Carlos Ruiz',
+          direccion: 'Av. Andalucia 45',
+          ciudad: 'Sevilla',
+          cp: '41005'
+        },
+        tracking: 'MRW123456',
+        items: [
+          {
+            sku: 'UP-MOC-001',
+            nombre: inventoryIndex['UP-MOC-001']?.nombre || 'Urban Pack',
+            unidades: 1,
+            precioVentaUnit: 65
+          }
+        ],
+        costes: { envio: 5.2, embalaje: 1.5, comisionPlataforma: 2.0, moneda: 'EUR' },
+        vinculos: { proyectoId: projects[0].id, transaccionId: [] },
+        notas: 'Cliente solicita seguimiento diario'
+      },
+      {
+        id: AppUtils.uid('shp'),
+        plataforma: 'Venta directa',
+        transportista: 'SEUR',
+        estado: 'entregado',
+        creadoEn: iso(addDays(today, -5)),
+        preparadoEn: iso(addDays(today, -4)),
+        entregadoEn: iso(addDays(today, -1)),
+        destinatario: {
+          nombre: 'Beatriz Martin',
+          direccion: 'Passeig de Gracia 22',
+          ciudad: 'Barcelona',
+          cp: '08007',
+          telefono: '612998877'
+        },
+        tracking: 'SEUR998877',
+        items: [
+          {
+            sku: 'UP-SUD-GRY',
+            nombre: inventoryIndex['UP-SUD-GRY']?.nombre || 'Sudadera Urban Grey',
+            unidades: 1,
+            precioVentaUnit: 42
+          },
+          {
+            sku: 'RL-CAM-RED',
+            nombre: inventoryIndex['RL-CAM-RED']?.nombre || 'Camiseta Redline',
+            unidades: 1,
+            precioVentaUnit: 27
+          }
+        ],
+        costes: { envio: 6.0, embalaje: 1.5, moneda: 'EUR' },
+        vinculos: { transaccionId: [] },
+        notas: 'Cliente satisfecho, confirmar resena'
+      }
+    ];
+
+
     db = {
       projects,
       inventory,
       transactions,
       budgets,
       calendarEvents,
+      shipments,
       settings: defaultSettings(),
       activityLog: []
     };
@@ -537,9 +649,13 @@ const AppState = (() => {
         transactions: parsed.transactions || [],
         budgets: parsed.budgets || [],
         calendarEvents: parsed.calendarEvents || [],
+        shipments: parsed.shipments || [],
         settings: { ...defaultSettings(), ...(parsed.settings || {}) },
         activityLog: parsed.activityLog || []
       };
+      if (!Array.isArray(db.shipments)) {
+        db.shipments = [];
+      }
     } catch (error) {
       console.error('[AppState] Error al cargar la base de datos', error);
       seedDatabase();
@@ -572,9 +688,13 @@ const AppState = (() => {
         transactions: payload.transactions || [],
         budgets: payload.budgets || [],
         calendarEvents: payload.calendarEvents || [],
+        shipments: payload.shipments || [],
         settings: { ...defaultSettings(), ...(payload.settings || {}) },
         activityLog: payload.activityLog || []
       };
+      if (!Array.isArray(db.shipments)) {
+        db.shipments = [];
+      }
       saveDB();
       notify('import', getSnapshot());
       return true;
@@ -1116,6 +1236,80 @@ const AppState = (() => {
     return getSettings();
   };
 
+  // Shipments repository
+  const normaliseShipment = (shipment) => {
+    const copy = JSON.parse(JSON.stringify(shipment));
+    copy.costes = copy.costes || {};
+    copy.costes.moneda = copy.costes.moneda || 'EUR';
+    if (!copy.vinculos) copy.vinculos = { transaccionId: [] };
+    if (!copy.vinculos.transaccionId) copy.vinculos.transaccionId = [];
+    return copy;
+  };
+
+  const getShipments = () => db.shipments.map((shipment) => normaliseShipment(shipment));
+
+  const addShipment = (shipment) => {
+    const base = normaliseShipment({
+      id: AppUtils.uid('shp'),
+      plataforma: 'Venta directa',
+      transportista: 'Otro',
+      estado: 'pendiente',
+      creadoEn: new Date().toISOString(),
+      destinatario: {
+        nombre: '',
+        direccion: '',
+        ciudad: '',
+        cp: '',
+        telefono: ''
+      },
+      tracking: '',
+      items: [],
+      costes: { moneda: 'EUR' },
+      vinculos: { transaccionId: [] },
+      notas: '',
+      ...shipment
+    });
+    db.shipments.push(base);
+    saveDB();
+    addActivity('envio', `Nuevo envio (${base.plataforma})`);
+    return normaliseShipment(base);
+  };
+
+  const addShipments = (shipments) => {
+    if (!Array.isArray(shipments)) return [];
+    return shipments.map((shipment) => addShipment(shipment));
+  };
+
+  const updateShipment = (id, patch) => {
+    const shipment = db.shipments.find((entry) => entry.id === id);
+    if (!shipment) throw new Error('Envio no encontrado');
+    Object.assign(shipment, patch);
+    if (!shipment.costes) shipment.costes = {};
+    if (!shipment.costes.moneda) shipment.costes.moneda = 'EUR';
+    if (!shipment.vinculos) shipment.vinculos = { transaccionId: [] };
+    if (!shipment.vinculos.transaccionId) shipment.vinculos.transaccionId = [];
+    saveDB();
+    notify('shipment:update', { id, patch });
+    return normaliseShipment(shipment);
+  };
+
+  const deleteShipment = (id) => {
+    const index = db.shipments.findIndex((entry) => entry.id === id);
+    if (index === -1) return false;
+    const [removed] = db.shipments.splice(index, 1);
+    saveDB();
+    addActivity('envio', `Envio eliminado (${removed.tracking || removed.destinatario?.nombre || removed.id})`);
+    return true;
+  };
+
+  const findShipmentByStatus = (estado) =>
+    db.shipments.filter((shipment) => shipment.estado === estado).map((shipment) => normaliseShipment(shipment));
+
+  const findShipmentByPlatform = (plataforma) =>
+    db.shipments
+      .filter((shipment) => shipment.plataforma === plataforma)
+      .map((shipment) => normaliseShipment(shipment));
+
   loadDB();
 
   return {
@@ -1170,7 +1364,14 @@ const AppState = (() => {
     getDashboardKPIs,
     getActivityLog,
     getSettings,
-    updateSettings
+    updateSettings,
+    getShipments,
+    addShipment,
+    addShipments,
+    updateShipment,
+    deleteShipment,
+    findByStatus: findShipmentByStatus,
+    findByPlatform: findShipmentByPlatform
   };
 })();
 
