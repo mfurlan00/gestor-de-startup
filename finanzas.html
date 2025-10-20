@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planner Local · Finanzas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="finanzas">
+  <div class="app-shell" data-theme="claro">
+    <header class="topbar" role="banner">
+      <div class="topbar__left">
+        <button id="sidebarToggle" class="icon-button" aria-label="Alternar panel lateral">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <span class="logo" role="img" aria-label="Planner local">Planner Local</span>
+        <nav class="topbar__nav" role="navigation" aria-label="Secciones principales">
+          <a href="index.html" class="nav-link" data-nav="dashboard">Dashboard</a>
+          <a href="proyectos.html" class="nav-link" data-nav="proyectos">Proyectos</a>
+          <a href="calendario.html" class="nav-link" data-nav="calendario">Calendario</a>
+          <a href="inventario.html" class="nav-link" data-nav="inventario">Inventario</a>
+          <a href="finanzas.html" class="nav-link" data-nav="finanzas">Finanzas</a>
+          <a href="informes.html" class="nav-link" data-nav="informes">Informes</a>
+          <a href="ajustes.html" class="nav-link" data-nav="ajustes">Ajustes</a>
+        </nav>
+      </div>
+      <div class="topbar__right">
+        <label for="globalSearch" class="sr-only">Búsqueda global</label>
+        <input id="globalSearch" type="search" placeholder="Buscar ( / )" aria-label="Buscar en toda la app">
+        <button id="shortcutHelpBtn" class="icon-button" aria-haspopup="dialog" aria-controls="shortcutHelpModal" aria-label="Ver atajos de teclado ( ? )">
+          <span aria-hidden="true">?</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar" role="complementary" aria-label="Accesos rápidos">
+        <div class="sidebar__section">
+          <h2 class="sidebar__title">Acciones rápidas</h2>
+          <button data-action="create-project" class="sidebar__btn">Nuevo proyecto (n)</button>
+          <button data-action="create-task" class="sidebar__btn">Añadir tarea</button>
+          <button data-action="quick-income" class="sidebar__btn">Registrar ingreso</button>
+          <button data-action="quick-expense" class="sidebar__btn">Registrar gasto</button>
+          <button data-action="create-item" class="sidebar__btn">Nuevo artículo</button>
+        </div>
+        <div class="sidebar__section">
+          <h2 class="sidebar__title">Filtros activos</h2>
+          <div id="activeFilters" class="pill-group" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <main id="content" class="content" tabindex="-1" role="main" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <div id="modalRoot" class="modal-root" aria-live="assertive"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="icon-check">
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
+      <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path>
+    </svg>
+  </template>
+
+  <script src="js/utils.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/modules/finance.js" defer></script>
+  <script src="js/site.js" defer></script>
+  <script src="js/pages/finanzas.js" defer></script>
+</body>
+</html>
